@@ -125,6 +125,37 @@ export function garantie(composante: Composante, today: string) {
   };
 }
 
+export type Echeance = {
+  type: "fin_marche" | "fin_composante" | "garantie";
+  date: string;
+  marche: Marche;
+  composante?: string;
+};
+
+/** Échéances entre aujourd'hui et les douze prochains mois, de la plus proche à la plus lointaine. */
+export function echeances(db: Database, today: string): Echeance[] {
+  const liste: Echeance[] = [];
+  for (const marche of db.marches) {
+    // Un marché suspendu ou abandonné n'a plus de fin de travaux attendue, mais ses garanties courent.
+    const arrete = marche.statut_manuel === "suspendu" || marche.statut_manuel === "abandonne";
+    const termine = marche.statut_manuel === "termine";
+    if (!arrete && !termine && marche.date_fin) liste.push({ type: "fin_marche", date: marche.date_fin, marche });
+
+    const composantes = db.composantes.filter((c) => c.marche_id === marche.id);
+    for (const composante of composantes) {
+      if (composantes.some((c) => c.parent_id === composante.id)) continue;
+      const base = { marche, composante: composante.intitule };
+      if (!arrete && !termine && composante.type !== "global" && composante.date_fin && !composante.date_reception) {
+        liste.push({ type: "fin_composante", date: composante.date_fin, ...base });
+      }
+      const etat = garantie(composante, today);
+      if (etat && !composante.date_liberation) liste.push({ type: "garantie", date: etat.echeance, ...base });
+    }
+  }
+  const limite = addMonths(today, 12);
+  return liste.filter((e) => e.date >= today && e.date <= limite).sort((a, b) => a.date.localeCompare(b.date));
+}
+
 export function alertesMarche(db: Database, marche: Marche, today: string): Alerte[] {
   const alertes: Alerte[] = [];
   const composantes = db.composantes.filter((c) => c.marche_id === marche.id);

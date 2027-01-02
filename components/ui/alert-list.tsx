@@ -3,7 +3,7 @@ import { fill, formatDate, formatMoney } from "@/lib/format";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { Card } from "./page";
 
-function message(alerte: Alerte, lang: Locale, t: Dictionary): string {
+export function alertMessage(alerte: Alerte, lang: Locale, t: Dictionary): string {
   const key = alerte.type === "garantie" && alerte.bloquee ? "garantie_bloquee" : alerte.type;
   return fill(t.alerts[key], {
     marche: "marche" in alerte ? alerte.marche : "",
@@ -23,7 +23,7 @@ export function AlertList({ alertes, lang, t }: { alertes: Alerte[]; lang: Local
         <ul className="flex flex-col gap-2 text-sm">
           {alertes.map((alerte, index) => (
             <li key={index} className="rounded-lg border-l-4 border-amber-500 bg-amber-50 px-3 py-2">
-              {message(alerte, lang, t)}
+              {alertMessage(alerte, lang, t)}
             </li>
           ))}
         </ul>

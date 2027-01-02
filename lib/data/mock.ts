@@ -23,6 +23,10 @@ function composante(
 }
 
 export const mockDatabase: Database = {
+  points: [
+    { operation_id: 1, x: 62.5, y: 42.5 },
+    { operation_id: 2, x: 37, y: 66 },
+  ],
   operations: [
     { id: 1, numero: "101", intitule: "Bâtiments scolaires" },
     { id: 2, numero: "205", intitule: "Voirie et réseaux" },

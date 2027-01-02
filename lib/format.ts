@@ -6,6 +6,15 @@ export function formatMoney(cents: number, lang: Locale): string {
   return new Intl.NumberFormat(intlLocales[lang], { style: "currency", currency: "EUR" }).format(cents / 100);
 }
 
+export function formatMoneyShort(cents: number, lang: Locale): string {
+  return new Intl.NumberFormat(intlLocales[lang], {
+    style: "currency",
+    currency: "EUR",
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(cents / 100);
+}
+
 export function formatDate(date: string | null, lang: Locale): string {
   if (!date) return "—";
   return new Intl.DateTimeFormat(intlLocales[lang], { timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));

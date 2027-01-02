@@ -126,7 +126,11 @@ export type DocumentAvenant = Piece & { avenant_id: number };
 
 export type Utilisateur = { id: number; nom: string; identifiant: string; role: Role; actif: boolean };
 
+/** Position d'une opération sur le plan, en pourcentage de la largeur et de la hauteur. */
+export type PointPlan = { operation_id: number; x: number; y: number };
+
 export type Database = {
+  points: PointPlan[];
   operations: Operation[];
   budgets: BudgetOperation[];
   projets: Projet[];
